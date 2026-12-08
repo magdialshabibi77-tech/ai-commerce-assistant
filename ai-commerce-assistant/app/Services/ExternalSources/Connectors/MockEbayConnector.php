@@ -298,6 +298,13 @@ class MockEbayConnector implements MarketConnectorInterface
             return false;
         }));
 
+        if (empty($matched) && ! empty($query) && ! app()->runningUnitTests()) {
+            $liveFallback = (new DummyJsonCatalogConnector())->searchAsEbaySummaries($query, $limit);
+            if (! empty($liveFallback)) {
+                $matched = $liveFallback;
+            }
+        }
+
         if (empty($matched) && ! empty($query)) {
             $slug = substr(preg_replace('/[^a-zA-Z0-9]/', '', md5($query)), 0, 8);
             $cleanTitle = trim(preg_replace('/\s+/', ' ', preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $query)));

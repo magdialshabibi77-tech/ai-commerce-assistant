@@ -7,7 +7,8 @@ use App\Models\AIAnalysis;
 use App\Models\ProductMetric;
 use App\Policies\AIAnalysisPolicy;
 use App\Policies\ProductMetricPolicy;
-use App\Services\Currency\StaticCurrencyConverter;
+use App\Services\Currency\LiveCurrencyConverter;
+use App\Services\ExternalSources\Connectors\DummyJsonCatalogConnector;
 use App\Services\ExternalSources\ExternalSourceManager;
 use App\Services\ExternalSources\ProductNormalizationService;
 use Illuminate\Support\Facades\Gate;
@@ -21,14 +22,17 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ExternalSourceManager::class, function () {
-            return new ExternalSourceManager;
+            $manager = new ExternalSourceManager;
+            $manager->registerConnector(new DummyJsonCatalogConnector);
+
+            return $manager;
         });
 
         $this->app->singleton(ProductNormalizationService::class, function () {
             return new ProductNormalizationService;
         });
 
-        $this->app->bind(CurrencyConverterInterface::class, StaticCurrencyConverter::class);
+        $this->app->bind(CurrencyConverterInterface::class, LiveCurrencyConverter::class);
     }
 
     /**
