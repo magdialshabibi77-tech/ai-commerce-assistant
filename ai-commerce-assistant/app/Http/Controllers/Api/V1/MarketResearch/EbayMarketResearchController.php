@@ -101,6 +101,36 @@ class EbayMarketResearchController extends Controller
     }
 
     /**
+     * Search live regional retailers (Noon, Jarir, Amazon.sa, eXtra) via SerpApi Google Shopping.
+     */
+    public function searchGoogleShopping(EbaySearchRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        if (! $user) {
+            return $this->errorResponse('Unauthenticated', null, 401);
+        }
+
+        $validated = $request->validated();
+        $query = (string) $validated['q'];
+        $store = $request->boolean('store', true);
+
+        $result = $this->marketResearchService->searchGoogleShopping($query, $validated, $store);
+
+        if (! ($result['configured'] ?? false)) {
+            return $this->errorResponse(
+                'SerpApi key is not configured. Set SERPAPI_KEY in .env to enable live Google Shopping search.',
+                null,
+                503
+            );
+        }
+
+        return $this->successResponse(
+            new MarketSearchResultResource($result),
+            'Google Shopping market search completed successfully'
+        );
+    }
+
+    /**
      * Map eBay integration exceptions cleanly to API error responses without leaking internal auth status.
      */
     protected function handleEbayException(EbayIntegrationException $e): JsonResponse

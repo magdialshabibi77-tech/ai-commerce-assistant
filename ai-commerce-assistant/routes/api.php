@@ -63,10 +63,14 @@ Route::prefix('v1')->group(function () {
         Route::get('/listings', [ProductListingController::class, 'index']);
         Route::get('/listings/{id}', [ProductListingController::class, 'show']);
 
-        // External Market Research (eBay Browse API Integration - Requires Authenticated Session)
+        // External Market Research (eBay Browse API + Google Shopping Integration - Requires Authenticated Session)
         Route::prefix('market-research/ebay')->middleware('auth:sanctum')->group(function () {
             Route::get('/search', [EbayMarketResearchController::class, 'search']);
             Route::get('/items/{externalId}', [EbayMarketResearchController::class, 'show']);
+        });
+
+        Route::prefix('market-research/google-shopping')->middleware('auth:sanctum')->group(function () {
+            Route::get('/search', [EbayMarketResearchController::class, 'searchGoogleShopping']);
         });
 
         // Standalone Deterministic Analysis Tool

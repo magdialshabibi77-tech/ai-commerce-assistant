@@ -48,4 +48,11 @@ return [
         'cache_ttl_item' => (int) env('EBAY_CACHE_TTL_ITEM', 3600), // 1 hour
     ],
 
+    'serpapi' => [
+        'api_key' => env('SERPAPI_KEY', ''),
+        'gl' => env('SERPAPI_COUNTRY', 'sa'),
+        'hl' => env('SERPAPI_LANGUAGE', 'ar'),
+        'cache_ttl' => (int) env('SERPAPI_CACHE_TTL', 3600), // 1 hour to conserve free monthly quota
+    ],
+
 ];

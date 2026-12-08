@@ -299,9 +299,19 @@ class MockEbayConnector implements MarketConnectorInterface
         }));
 
         if (empty($matched) && ! empty($query) && ! app()->runningUnitTests()) {
-            $liveFallback = (new DummyJsonCatalogConnector())->searchAsEbaySummaries($query, $limit);
-            if (! empty($liveFallback)) {
-                $matched = $liveFallback;
+            $serpApi = new SerpApiGoogleShoppingConnector();
+            if ($serpApi->isConfigured()) {
+                $serpResults = $serpApi->searchAsEbaySummaries($query, $limit);
+                if (! empty($serpResults)) {
+                    $matched = $serpResults;
+                }
+            }
+
+            if (empty($matched)) {
+                $liveFallback = (new DummyJsonCatalogConnector())->searchAsEbaySummaries($query, $limit);
+                if (! empty($liveFallback)) {
+                    $matched = $liveFallback;
+                }
             }
         }
 

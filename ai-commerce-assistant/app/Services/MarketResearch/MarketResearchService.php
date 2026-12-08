@@ -8,6 +8,7 @@ use App\Exceptions\Ebay\EbayIntegrationException;
 use App\Models\ProductListing;
 use App\Services\ExternalSources\Connectors\EbayConnector;
 use App\Services\ExternalSources\Connectors\MockEbayConnector;
+use App\Services\ExternalSources\Connectors\SerpApiGoogleShoppingConnector;
 use App\Services\ExternalSources\Ebay\EbayAuthService;
 use App\Services\ExternalSources\Normalizers\EbayProductNormalizer;
 use App\Services\Product\ProductIngestionService;
@@ -251,6 +252,54 @@ class MarketResearchService
             'listing' => $listing,
             'dto' => $dto,
             'raw_payload' => $rawItem,
+        ];
+    }
+
+    /**
+     * Search live regional retailers (Noon, Jarir, Amazon.sa, eXtra) via SerpApi Google Shopping.
+     *
+     * @param string $query
+     * @param array<string, mixed> $parameters
+     * @param bool $shouldStore
+     * @return array<string, mixed>
+     */
+    public function searchGoogleShopping(
+        string $query,
+        array $parameters = [],
+        bool $shouldStore = true
+    ): array {
+        $startTime = microtime(true);
+        $connector = new SerpApiGoogleShoppingConnector();
+        $limit = min(40, max(1, (int) ($parameters['limit'] ?? 15)));
+
+        $dtos = $connector->isConfigured()
+            ? $connector->search($query, $parameters)
+            : [];
+
+        $listings = [];
+        foreach ($dtos as $dto) {
+            if ($shouldStore && ! empty($dto->externalId)) {
+                $listing = $this->ingestionService->ingestFromDto($dto);
+                $listing->load(['source', 'category']);
+                $listings[] = $listing;
+            }
+        }
+
+        $durationMs = round((microtime(true) - $startTime) * 1000, 2);
+
+        return [
+            'query' => $query,
+            'total' => count($dtos),
+            'limit' => $limit,
+            'offset' => 0,
+            'count' => count($dtos),
+            'duration_ms' => $durationMs,
+            'cached' => false,
+            'source' => $connector->getSourceIdentifier(),
+            'is_mock' => ! $connector->isConfigured(),
+            'configured' => $connector->isConfigured(),
+            'listings' => $listings,
+            'dtos' => $dtos,
         ];
     }
 }
