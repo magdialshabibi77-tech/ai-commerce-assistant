@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/env_config.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/decision_ui_helper.dart';
@@ -30,6 +29,19 @@ class AiAnalysisScreen extends ConsumerStatefulWidget {
 }
 
 class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
+  // Luxury Midnight & Champagne Gold Palette
+  static const Color _bgDeep = Color(0xFF070B14);
+  static const Color _bgMid = Color(0xFF0D1424);
+  static const Color _glassFill = Color(0xFF131C31);
+  static const Color _gold = Color(0xFFD4AF37);
+  static const Color _goldBright = Color(0xFFF3D06B);
+  static const Color _emerald = Color(0xFF10B981);
+  static const Color _amberWarm = Color(0xFFF59E0B);
+  static const Color _rubySoft = Color(0xFFFB7185);
+  static const Color _skySapphire = Color(0xFF38BDF8);
+  static const Color _textSilver = Color(0xFFCBD5E1);
+  static const Color _textMuted = Color(0xFF94A3B8);
+
   late final TextEditingController _purchasePriceController;
   late final TextEditingController _sellingPriceController;
   late final TextEditingController _shippingCostController;
@@ -59,7 +71,6 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
     );
     _feesController = TextEditingController(text: '10.00');
 
-    // Automatically trigger initial analysis on screen open
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _runAnalysis();
     });
@@ -94,59 +105,120 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
         );
   }
 
+  BoxDecoration _glassDecoration({
+    Color? borderColor,
+    double borderWidth = 1.0,
+    double radius = 20,
+    Gradient? gradient,
+    Color? fillColor,
+  }) {
+    return BoxDecoration(
+      color: gradient == null ? (fillColor ?? _glassFill.withValues(alpha: 0.78)) : null,
+      gradient: gradient,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: borderColor ?? Colors.white.withValues(alpha: 0.10),
+        width: borderWidth,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.35),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final analysisState = ref.watch(aiAnalysisNotifierProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppStrings.aiAnalysisTitle),
-        actions: [
-          IconButton(
-            icon: Icon(_showCustomInputs ? Icons.tune : Icons.tune_outlined),
-            tooltip: 'تعديل المعطيات المالية',
-            onPressed: () {
-              setState(() {
-                _showCustomInputs = !_showCustomInputs;
-              });
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: AppStrings.retry,
-            onPressed: _runAnalysis,
-          ),
-        ],
+    return Theme(
+      data: Theme.of(context).copyWith(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: _bgDeep,
+        colorScheme: Theme.of(context).colorScheme.copyWith(
+              brightness: Brightness.dark,
+              primary: _gold,
+              secondary: _emerald,
+              surface: _glassFill,
+              onSurface: Colors.white,
+              onSurfaceVariant: _textSilver,
+            ),
       ),
-      body: Directionality(
-        textDirection: TextDirection.rtl,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Product Header
-              _buildProductHeader(),
-              const SizedBox(height: 16),
-
-              // Optional Custom Inputs Panel
-              if (_showCustomInputs) ...[
-                _buildInputsCard(),
-                const SizedBox(height: 16),
-              ],
-
-              // Analysis Body
-              analysisState.when(
-                data: (analysis) {
-                  if (analysis == null) {
-                    return _buildInitialPrompt();
-                  }
-                  return _buildAnalysisContent(analysis);
-                },
-                loading: () => _buildLoadingState(),
-                error: (error, _) => _buildErrorState(error.toString()),
+      child: Scaffold(
+        backgroundColor: _bgDeep,
+        appBar: AppBar(
+          backgroundColor: _bgDeep,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          centerTitle: true,
+          title: const Text(
+            AppStrings.aiAnalysisTitle,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.2,
+            ),
+          ),
+          actions: [
+            IconButton(
+              icon: Icon(
+                _showCustomInputs ? Icons.tune_rounded : Icons.tune_outlined,
+                color: _showCustomInputs ? _goldBright : _textSilver,
               ),
-            ],
+              tooltip: 'تعديل المعطيات المالية',
+              onPressed: () {
+                setState(() {
+                  _showCustomInputs = !_showCustomInputs;
+                });
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.refresh_rounded, color: _textSilver),
+              tooltip: AppStrings.retry,
+              onPressed: _runAnalysis,
+            ),
+          ],
+        ),
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [_bgDeep, _bgMid, _bgDeep],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildProductHeader(),
+                  const SizedBox(height: 16),
+
+                  if (_showCustomInputs) ...[
+                    _buildInputsCard(),
+                    const SizedBox(height: 16),
+                  ],
+
+                  analysisState.when(
+                    data: (analysis) {
+                      if (analysis == null) {
+                        return _buildInitialPrompt();
+                      }
+                      return _buildAnalysisContent(analysis);
+                    },
+                    loading: () => _buildLoadingState(),
+                    error: (error, _) => _buildErrorState(error.toString()),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -154,144 +226,138 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
   }
 
   Widget _buildProductHeader() {
-    return Card(
-      elevation: 0,
-      color: Theme.of(context).colorScheme.primaryContainer.withAlpha(50),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Theme.of(context).colorScheme.primary.withAlpha(50)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withAlpha(30),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.auto_awesome,
-                color: Theme.of(context).colorScheme.primary,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.productTitle,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'معرف المنتج: #${widget.canonicalProductId}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    return Container(
+      decoration: _glassDecoration(
+        borderColor: _gold.withValues(alpha: 0.35),
+        radius: 20,
+        gradient: LinearGradient(
+          colors: [
+            _glassFill.withValues(alpha: 0.92),
+            const Color(0xFF17223B).withValues(alpha: 0.85),
           ],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
         ),
+      ),
+      padding: const EdgeInsets.all(18),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              color: _gold.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _gold.withValues(alpha: 0.4)),
+            ),
+            child: const Icon(
+              Icons.auto_awesome_outlined,
+              color: _goldBright,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.productTitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    height: 1.35,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'معرف المنتج: #${widget.canonicalProductId}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: _textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildInputsCard() {
-    return Card(
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.tune, size: 20, color: AppColors.primary),
-                const SizedBox(width: 8),
-                const Text(
-                  'المعطيات المالية المخصصة للتحليل',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+    return Container(
+      decoration: _glassDecoration(borderColor: _gold.withValues(alpha: 0.25), radius: 20),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.tune_outlined, size: 19, color: _goldBright),
+              SizedBox(width: 8),
+              Text(
+                'المعطيات المالية المخصصة للتحليل',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.white),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _buildDarkTextField(
+                  controller: _purchasePriceController,
+                  label: 'سعر الشراء (\$)',
                 ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _purchasePriceController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'سعر الشراء (\$)',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                    ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildDarkTextField(
+                  controller: _sellingPriceController,
+                  label: 'سعر البيع (\$)',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _buildDarkTextField(
+                  controller: _shippingCostController,
+                  label: 'تكلفة الشحن (\$)',
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildDarkTextField(
+                  controller: _feesController,
+                  label: 'العمولات التقديرية (\$)',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Icon(Icons.local_shipping_outlined, size: 16, color: _goldBright),
+              const SizedBox(width: 6),
+              Text(
+                'ضبط الشحن السريع (\$${double.tryParse(_shippingCostController.text)?.toStringAsFixed(0) ?? '0'}):',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _textSilver),
+              ),
+              Expanded(
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    activeTrackColor: _goldBright,
+                    inactiveTrackColor: Colors.white.withValues(alpha: 0.14),
+                    thumbColor: _goldBright,
+                    overlayColor: _gold.withValues(alpha: 0.2),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextFormField(
-                    controller: _sellingPriceController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'سعر البيع (\$)',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _shippingCostController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    onChanged: (val) => setState(() {}),
-                    decoration: const InputDecoration(
-                      labelText: 'الشحن التقديري (\$)',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextFormField(
-                    controller: _feesController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'العمولات التقديرية (\$)',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            // Interactive Shipping Slider
-            Row(
-              children: [
-                const Icon(Icons.local_shipping_outlined, size: 16, color: AppColors.primary),
-                const SizedBox(width: 6),
-                Text(
-                  'شريط ضبط الشحن السريع (\$${double.tryParse(_shippingCostController.text)?.toStringAsFixed(0) ?? '0'}):',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-                Expanded(
                   child: Slider(
                     value: (double.tryParse(_shippingCostController.text) ?? 15.0).clamp(0.0, 150.0),
                     min: 0.0,
@@ -305,106 +371,144 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
                     },
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                const Text('مزود الذكاء: ', style: TextStyle(fontSize: 13)),
-                const SizedBox(width: 8),
-                if (!EnvConfig.isProduction) ...[
-                  ChoiceChip(
-                    label: const Text('Mock Engine'),
-                    selected: _selectedDriver == 'mock',
-                    onSelected: (val) {
-                      if (val) setState(() => _selectedDriver = 'mock');
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              const Text('مزود الذكاء: ', style: TextStyle(fontSize: 13, color: _textSilver)),
+              const SizedBox(width: 8),
+              if (!EnvConfig.isProduction) ...[
                 ChoiceChip(
-                  label: const Text('OpenAI'),
-                  selected: _selectedDriver == 'openai',
+                  label: const Text('Mock Engine'),
+                  selected: _selectedDriver == 'mock',
+                  selectedColor: _gold.withValues(alpha: 0.25),
+                  labelStyle: TextStyle(
+                    color: _selectedDriver == 'mock' ? _goldBright : _textSilver,
+                    fontSize: 12,
+                  ),
                   onSelected: (val) {
-                    if (val) setState(() => _selectedDriver = 'openai');
+                    if (val) setState(() => _selectedDriver = 'mock');
                   },
                 ),
+                const SizedBox(width: 8),
               ],
-            ),
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _runAnalysis,
-                icon: const Icon(Icons.bolt),
-                label: const Text('إعادة التحليل بالمعطيات الجديدة'),
+              ChoiceChip(
+                label: const Text('OpenAI'),
+                selected: _selectedDriver == 'openai',
+                selectedColor: _gold.withValues(alpha: 0.25),
+                labelStyle: TextStyle(
+                  color: _selectedDriver == 'openai' ? _goldBright : _textSilver,
+                  fontSize: 12,
+                ),
+                onSelected: (val) {
+                  if (val) setState(() => _selectedDriver = 'openai');
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _runAnalysis,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _gold,
+                foregroundColor: _bgDeep,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              icon: const Icon(Icons.bolt_rounded),
+              label: const Text(
+                'إعادة التحليل بالمعطيات الجديدة',
+                style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDarkTextField({
+    required TextEditingController controller,
+    required String label,
+    ValueChanged<String>? onChanged,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      onChanged: onChanged,
+      style: const TextStyle(color: Colors.white, fontSize: 14),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: _textMuted, fontSize: 12),
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: 0.05),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
         ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: _goldBright, width: 1.5),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       ),
     );
   }
 
   Widget _buildLoadingState() {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
-        child: Column(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 20),
-            const Text(
-              'جاري تحليل معطيات السوق والجدوى التجارية...',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'يتم التحقق من الأسعار، حساب الأرباح الحتمية، وتقييم المخاطر والمنافسة.',
-              style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+    return Container(
+      decoration: _glassDecoration(borderColor: _gold.withValues(alpha: 0.25)),
+      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
+      child: const Column(
+        children: [
+          CircularProgressIndicator(color: _goldBright),
+          SizedBox(height: 20),
+          Text(
+            'جاري تحليل معطيات السوق والجدوى التجارية...',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 8),
+          Text(
+            'يتم التحقق من الأسعار، حساب التكلفة الواصلة، وتقييم المخاطر والمنافسة.',
+            style: TextStyle(fontSize: 13, color: _textSilver),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildErrorState(String message) {
-    return Card(
-      color: AppColors.avoidLight,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.avoidBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const Icon(Icons.error_outline, color: AppColors.avoid, size: 40),
-            const SizedBox(height: 12),
-            const Text(
-              'تعذر إتمام التحليل الذكي',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.avoid),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              style: const TextStyle(fontSize: 13),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _runAnalysis,
-              icon: const Icon(Icons.refresh),
-              label: const Text(AppStrings.retry),
-            ),
-          ],
-        ),
+    return Container(
+      decoration: _glassDecoration(borderColor: _rubySoft.withValues(alpha: 0.45)),
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        children: [
+          const Icon(Icons.error_outline_rounded, color: _rubySoft, size: 40),
+          const SizedBox(height: 12),
+          const Text(
+            'تعذر إتمام التحليل الذكي',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: _rubySoft),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            style: const TextStyle(fontSize: 13, color: _textSilver),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton.icon(
+            onPressed: _runAnalysis,
+            style: ElevatedButton.styleFrom(backgroundColor: _gold, foregroundColor: _bgDeep),
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text(AppStrings.retry),
+          ),
+        ],
       ),
     );
   }
@@ -413,7 +517,8 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
     return Center(
       child: ElevatedButton.icon(
         onPressed: _runAnalysis,
-        icon: const Icon(Icons.auto_awesome),
+        style: ElevatedButton.styleFrom(backgroundColor: _gold, foregroundColor: _bgDeep),
+        icon: const Icon(Icons.auto_awesome_outlined),
         label: const Text('تشغيل التحليل التجاري الذكي'),
       ),
     );
@@ -424,65 +529,121 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
     final detail = analysis.analysis;
     final metrics = analysis.deterministicMetrics;
 
-    final decisionColor = DecisionUiHelper.getDecisionColor(decision);
-    final decisionBgColor = DecisionUiHelper.getDecisionBgColor(decision);
-    final decisionBorderColor = DecisionUiHelper.getDecisionBorderColor(decision);
+    final Color accentColor = switch (decision.toUpperCase()) {
+      'BUY' => _emerald,
+      'WATCH' => _goldBright,
+      'AVOID' => _rubySoft,
+      _ => _textSilver,
+    };
+
+    final double confidenceValue = analysis.confidence != null
+        ? analysis.confidence!.clamp(0.0, 1.0)
+        : 0.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. Recommendation Banner
-        Card(
-          elevation: 0,
-          color: decisionBgColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: decisionBorderColor, width: 1.5),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    DecisionUiHelper.buildDecisionBadge(decision),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: decisionColor.withAlpha(80)),
-                      ),
-                      child: Text(
-                        'مستوى الثقة: ${analysis.confidence != null ? _formatConfidencePercent(analysis.confidence!) : 'غير متاح'}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: decisionColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  detail.recommendation.summary.isNotEmpty
-                      ? detail.recommendation.summary
-                      : 'تم إعداد هذا التقييم بناءً على معطيات السوق الحالية والتحليل المالي الحتمي.',
-                  style: const TextStyle(fontSize: 14, height: 1.5, fontWeight: FontWeight.w500),
-                ),
-                const SizedBox(height: 12),
-                // Shipping & Profit Data Truth Alert
-                _buildFinancialTruthBanner(metrics),
+        // 1. Luxury Glassmorphic Status Card (Replaces old pale yellow card)
+        Container(
+          decoration: _glassDecoration(
+            borderColor: _gold.withValues(alpha: 0.45),
+            borderWidth: 1.2,
+            radius: 22,
+            gradient: LinearGradient(
+              colors: [
+                const Color(0xFF141E33).withValues(alpha: 0.92),
+                const Color(0xFF0E1525).withValues(alpha: 0.96),
               ],
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
             ),
           ),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // High-contrast Status Pill
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: accentColor.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: accentColor.withValues(alpha: 0.65)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(DecisionUiHelper.getDecisionIcon(decision), size: 16, color: accentColor),
+                        const SizedBox(width: 6),
+                        Text(
+                          DecisionUiHelper.getDecisionLabel(decision),
+                          style: TextStyle(
+                            color: accentColor,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Circular / Pill Confidence Meter
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          value: analysis.confidence != null ? confidenceValue : 0.0,
+                          strokeWidth: 3,
+                          backgroundColor: Colors.white.withValues(alpha: 0.12),
+                          valueColor: AlwaysStoppedAnimation<Color>(_goldBright),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'مستوى الثقة: ${analysis.confidence != null ? _formatConfidencePercent(analysis.confidence!) : 'غير متاح'}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: _goldBright,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              LinearProgressIndicator(
+                value: analysis.confidence != null ? confidenceValue : 0.0,
+                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+                minHeight: 5,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                detail.recommendation.summary.isNotEmpty
+                    ? detail.recommendation.summary
+                    : 'تم إعداد هذا التقييم بناءً على معطيات السوق الحالية والتحليل المالي الحتمي.',
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.55,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 14),
+              _buildFinancialTruthBanner(metrics),
+            ],
+          ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
 
-        // 2. Score Metrics Grid (Opportunity & Risk)
+        // 2. KPI Cards (Investment Opportunity & Risk Level) with Donut Rings
         Row(
           children: [
             Expanded(
@@ -490,8 +651,8 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
                 title: 'فرصة الاستثمار',
                 score: analysis.opportunityScore,
                 level: detail.opportunity.level,
-                icon: Icons.trending_up,
-                color: analysis.opportunityScore == null ? Colors.grey : AppColors.buy,
+                icon: Icons.trending_up_rounded,
+                color: analysis.opportunityScore == null ? _textMuted : _goldBright,
               ),
             ),
             const SizedBox(width: 12),
@@ -500,29 +661,29 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
                 title: 'مستوى المخاطر',
                 score: analysis.riskScore,
                 level: detail.risk.level,
-                icon: Icons.security,
+                icon: Icons.shield_outlined,
                 color: analysis.riskScore == null
-                    ? Colors.grey
-                    : (analysis.riskScore! > 50 ? AppColors.avoid : AppColors.watch),
+                    ? _textMuted
+                    : (analysis.riskScore! > 50 ? _rubySoft : _emerald),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
 
-        // 3. Deterministic Financial Authority Breakdown
+        // 3. Deterministic Financial Breakdown (Grid + Hero Profit Card)
         _buildFinancialSection(metrics),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
 
         // 4. Key Reasons
         if (detail.reasons.isNotEmpty) ...[
           _buildListCard(
             title: 'أسباب التوصية الرئيسية',
-            icon: Icons.check_circle_outline,
-            iconColor: AppColors.buy,
+            icon: Icons.check_circle_outline_rounded,
+            iconColor: _emerald,
             items: detail.reasons,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
         ],
 
         // 5. Warnings & Risks
@@ -530,22 +691,22 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
           _buildListCard(
             title: 'التحذيرات والمخاطر المحتملة',
             icon: Icons.warning_amber_rounded,
-            iconColor: AppColors.avoid,
+            iconColor: _amberWarm,
             items: {
               ...detail.warnings,
               ...detail.risk.factors,
             }.toList(),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
         ],
 
-        // 6. Action Plan
+        // 6. Action Plan Timeline
         if (detail.actionPlan.isNotEmpty) ...[
           _buildActionPlanCard(detail.actionPlan),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
         ],
 
-        // 7. Audit & Provenance Footer
+        // 7. Audit Footer
         _buildAuditFooter(analysis),
         const SizedBox(height: 24),
       ],
@@ -575,87 +736,109 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
     required IconData icon,
     required Color color,
   }) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.grey.withAlpha(50)),
+    final double ratio = score != null ? (score / 100).clamp(0.0, 1.0) : 0.0;
+
+    return Container(
+      decoration: _glassDecoration(
+        borderColor: color.withValues(alpha: 0.30),
+        radius: 20,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 18, color: color),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 17, color: color),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: _textSilver,
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                if (score != null) ...[
-                  Text(
-                    _formatScoreValue(score),
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: color,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              SizedBox(
+                width: 46,
+                height: 46,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CircularProgressIndicator(
+                      value: ratio,
+                      strokeWidth: 4.5,
+                      backgroundColor: Colors.white.withValues(alpha: 0.08),
+                      valueColor: AlwaysStoppedAnimation<Color>(color),
                     ),
-                  ),
-                  const Text('/100', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                ] else ...[
-                  const Text(
-                    'غير متاح',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
-                    ),
-                  ),
-                ],
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: color.withAlpha(30),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    level,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: color,
-                    ),
-                  ),
+                    Icon(icon, size: 18, color: color),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: score != null ? (score / 100).clamp(0.0, 1.0) : 0.0,
-              backgroundColor: color.withAlpha(30),
-              valueColor: AlwaysStoppedAnimation<Color>(color),
-              borderRadius: BorderRadius.circular(4),
-              minHeight: 6,
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (score != null)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            _formatScoreValue(score),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: color,
+                            ),
+                          ),
+                          const Text(
+                            '/100',
+                            style: TextStyle(fontSize: 11, color: _textMuted),
+                          ),
+                        ],
+                      )
+                    else
+                      const Text(
+                        'غير متاح',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: _textMuted,
+                        ),
+                      ),
+                    const SizedBox(height: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        level,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: color,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -680,16 +863,16 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
           : 'بيانات غير كافية — تعذر تأكيد الربحية';
 
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: AppColors.decisionInsufficientBg,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.decisionInsufficientBorder),
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.info_outline, size: 16, color: AppColors.decisionInsufficient),
+            const Icon(Icons.info_outline_rounded, size: 16, color: _textSilver),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -697,7 +880,7 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.decisionInsufficient,
+                  color: _textSilver,
                 ),
               ),
             ),
@@ -722,279 +905,316 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
 
   Widget _buildFinancialSection(FinancialMetricsModel metrics) {
     final Color profitHighlightColor = metrics.isProfitable == null
-        ? AppColors.decisionInsufficient
-        : (metrics.isProfitable! ? AppColors.buy : AppColors.avoid);
-    final Color profitHighlightBg = metrics.isProfitable == null
-        ? AppColors.decisionInsufficientBg
-        : (metrics.isProfitable! ? AppColors.buyLight : AppColors.avoidLight);
-    final Color profitHighlightBorder = metrics.isProfitable == null
-        ? AppColors.decisionInsufficientBorder
-        : (metrics.isProfitable! ? AppColors.buyBorder : AppColors.avoidBorder);
+        ? _textSilver
+        : (metrics.isProfitable! ? _goldBright : _rubySoft);
     final String profitabilityLabel = metrics.isProfitable == null
         ? 'غير متاح'
         : (metrics.isProfitable! ? 'مربح' : 'غير مربح');
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.grey.withAlpha(60)),
+    final gridItems = <_FinancialGridItem>[
+      _FinancialGridItem(
+        label: 'سعر الشراء المرجعي',
+        value: CurrencyFormatter.formatUsd(metrics.purchasePrice),
+        tag: _resolveRowTruthTag(metrics.purchasePrice, metrics.purchaseTruth),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.calculate_outlined, color: AppColors.primary, size: 20),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    'التحليل المالي الحتمي (Laravel Authority)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                  ),
+      _FinancialGridItem(
+        label: 'سعر البيع المقترح',
+        value: CurrencyFormatter.formatUsd(metrics.sellingPrice),
+        tag: _resolveRowTruthTag(metrics.sellingPrice, metrics.sellingTruth),
+      ),
+      _FinancialGridItem(
+        label: 'تكلفة الشحن',
+        value: CurrencyFormatter.formatUsd(metrics.shippingCost),
+        tag: _resolveRowTruthTag(metrics.shippingCost, metrics.shippingTruth),
+      ),
+      if (metrics.customsFee != null && metrics.customsFee! > 0)
+        _FinancialGridItem(
+          label: 'الرسوم الجمركية (${metrics.customsRate != null ? (metrics.customsRate! * 100).toStringAsFixed(0) : '5'}%)',
+          value: CurrencyFormatter.formatUsd(metrics.customsFee),
+          tag: _resolveRowTruthTag(metrics.customsFee, metrics.customsTruth ?? 'CALCULATED'),
+        ),
+      if (metrics.vatAmount != null && metrics.vatAmount! > 0)
+        _FinancialGridItem(
+          label: 'ضريبة القيمة المضافة (${metrics.vatRate != null ? (metrics.vatRate! * 100).toStringAsFixed(0) : '15'}%)',
+          value: CurrencyFormatter.formatUsd(metrics.vatAmount),
+          tag: _resolveRowTruthTag(metrics.vatAmount, metrics.vatTruth ?? 'CALCULATED'),
+        ),
+      _FinancialGridItem(
+        label: 'العمولات المتوقعة',
+        value: CurrencyFormatter.formatUsd(metrics.estimatedFees),
+        tag: _resolveRowTruthTag(metrics.estimatedFees, metrics.feesTruth),
+      ),
+      _FinancialGridItem(
+        label: 'تكاليف إضافية',
+        value: CurrencyFormatter.formatUsd(metrics.otherCosts),
+        tag: _resolveRowTruthTag(metrics.otherCosts, metrics.otherCostsTruth),
+      ),
+      _FinancialGridItem(
+        label: 'إجمالي التكاليف',
+        value: CurrencyFormatter.formatUsd(metrics.totalCost),
+        tag: _resolveRowTruthTag(metrics.totalCost, metrics.totalCostTruth),
+        highlight: true,
+      ),
+    ];
+
+    return Container(
+      decoration: _glassDecoration(borderColor: Colors.white.withValues(alpha: 0.12), radius: 22),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.calculate_outlined, color: _goldBright, size: 20),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'التحليل المالي الحتمي',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withAlpha(20),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: const Text(
-                    'BCMath',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.primary),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'الأرقام التالية محسوبة بدقة مركزية بواسطة Backend وتُعرض كحقائق حتمية.',
-              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
-            const Divider(height: 24),
-            _buildFinancialRow(
-              'سعر الشراء المرجعي:',
-              CurrencyFormatter.formatUsd(metrics.purchasePrice),
-              _resolveRowTruthTag(metrics.purchasePrice, metrics.purchaseTruth),
-            ),
-            _buildFinancialRow(
-              'سعر البيع المقترح:',
-              CurrencyFormatter.formatUsd(metrics.sellingPrice),
-              _resolveRowTruthTag(metrics.sellingPrice, metrics.sellingTruth),
-            ),
-            _buildFinancialRow(
-              'تكلفة الشحن:',
-              CurrencyFormatter.formatUsd(metrics.shippingCost),
-              _resolveRowTruthTag(metrics.shippingCost, metrics.shippingTruth),
-            ),
-            if (metrics.customsFee != null && metrics.customsFee! > 0)
-              _buildFinancialRow(
-                'رسوم جمركية تقديرية (${metrics.customsRate != null ? (metrics.customsRate! * 100).toStringAsFixed(0) : '5'}%):',
-                CurrencyFormatter.formatUsd(metrics.customsFee),
-                _resolveRowTruthTag(metrics.customsFee, metrics.customsTruth ?? 'CALCULATED'),
               ),
-            if (metrics.vatAmount != null && metrics.vatAmount! > 0)
-              _buildFinancialRow(
-                'ضريبة القيمة المضافة VAT (${metrics.vatRate != null ? (metrics.vatRate! * 100).toStringAsFixed(0) : '15'}%):',
-                CurrencyFormatter.formatUsd(metrics.vatAmount),
-                _resolveRowTruthTag(metrics.vatAmount, metrics.vatTruth ?? 'CALCULATED'),
-              ),
-            if (metrics.landedCost != null && metrics.landedCost! > 0)
               Container(
-                margin: const EdgeInsets.symmetric(vertical: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withAlpha(15),
+                  color: _gold.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.primary.withAlpha(50)),
+                  border: Border.all(color: _gold.withValues(alpha: 0.35)),
                 ),
-                child: _buildFinancialRow(
-                  'التكلفة الواصلة (Landed Cost):',
-                  CurrencyFormatter.formatUsd(metrics.landedCost),
-                  _resolveRowTruthTag(metrics.landedCost, metrics.landedCostTruth ?? 'CALCULATED'),
-                  isBold: true,
+                child: const Text(
+                  'حساب دقيق',
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: _goldBright),
                 ),
               ),
-            _buildFinancialRow(
-              'العمولات المتوقعة:',
-              CurrencyFormatter.formatUsd(metrics.estimatedFees),
-              _resolveRowTruthTag(metrics.estimatedFees, metrics.feesTruth),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'الأرقام التالية محسوبة بدقة مركزية عبر الخادم وتُعرض كحقائق مالية حتمية.',
+            style: TextStyle(fontSize: 11, color: _textMuted),
+          ),
+          const SizedBox(height: 14),
+
+          // 2-Column Clean Financial Grid
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: gridItems.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.95,
             ),
-            _buildFinancialRow(
-              'تكاليف إضافية:',
-              CurrencyFormatter.formatUsd(metrics.otherCosts),
-              _resolveRowTruthTag(metrics.otherCosts, metrics.otherCostsTruth),
-            ),
-            const Divider(height: 16),
-            _buildFinancialRow(
-              'إجمالي التكاليف:',
-              CurrencyFormatter.formatUsd(metrics.totalCost),
-              _resolveRowTruthTag(metrics.totalCost, metrics.totalCostTruth),
-              isBold: true,
-            ),
-            const SizedBox(height: 6),
+            itemBuilder: (context, idx) => _buildFinancialGridTile(gridItems[idx]),
+          ),
+
+          if (metrics.landedCost != null && metrics.landedCost! > 0) ...[
+            const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: profitHighlightBg,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: profitHighlightBorder),
+                color: _skySapphire.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _skySapphire.withValues(alpha: 0.35)),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  const Row(
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'صافي الربح المتوقع',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: profitHighlightColor,
-                              ),
-                            ),
-                            Text(
-                              CurrencyFormatter.formatUsd(metrics.estimatedProfit),
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: metrics.estimatedProfit == null
-                                    ? Colors.grey
-                                    : profitHighlightColor,
-                              ),
-                            ),
-                          ],
+                      Icon(Icons.inventory_2_outlined, size: 17, color: _skySapphire),
+                      SizedBox(width: 8),
+                      Text(
+                        'التكلفة الواصلة',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            'هامش الربح (Margin)',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          Text(
-                            _formatFinancialPercent(metrics.profitMarginPercent),
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: metrics.profitMarginPercent == null
-                                  ? Colors.grey
-                                  : profitHighlightColor,
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  Divider(height: 1, color: profitHighlightBorder),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      Text(
-                        'العائد على الاستثمار (ROI): ${_formatFinancialPercent(metrics.roiPercent)}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: metrics.roiPercent == null
-                              ? Colors.grey
-                              : profitHighlightColor,
-                        ),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'حالة الربحية: ',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: profitHighlightBorder),
-                            ),
-                            child: Text(
-                              profitabilityLabel,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: profitHighlightColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                  Text(
+                    CurrencyFormatter.formatUsd(metrics.landedCost),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: _skySapphire,
+                    ),
                   ),
                 ],
               ),
             ),
           ],
-        ),
+
+          const SizedBox(height: 14),
+
+          // Hero Profit & Margin Card
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  profitHighlightColor.withValues(alpha: 0.16),
+                  Colors.white.withValues(alpha: 0.04),
+                ],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: profitHighlightColor.withValues(alpha: 0.45), width: 1.2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'صافي الربح المتوقع',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: _textSilver,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            CurrencyFormatter.formatUsd(metrics.estimatedProfit),
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                              color: metrics.estimatedProfit == null
+                                  ? _textMuted
+                                  : profitHighlightColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const Text(
+                          'هامش الربح',
+                          style: TextStyle(fontSize: 12, color: _textSilver),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _formatFinancialPercent(metrics.profitMarginPercent),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: metrics.profitMarginPercent == null
+                                ? _textMuted
+                                : _goldBright,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Divider(height: 1, color: Colors.white.withValues(alpha: 0.12)),
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Text(
+                      'العائد على الاستثمار: ${_formatFinancialPercent(metrics.roiPercent)}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: metrics.roiPercent == null ? _textMuted : _textSilver,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: profitHighlightColor.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: profitHighlightColor.withValues(alpha: 0.45)),
+                      ),
+                      child: Text(
+                        'الربحية: $profitabilityLabel',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: profitHighlightColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildFinancialRow(String title, String value, String tag, {bool isBold = false}) {
-    Color tagColor = Colors.grey;
-    if (tag == 'CALCULATED') tagColor = AppColors.buy;
-    if (tag == 'ESTIMATED') tagColor = AppColors.watch;
-    if (tag == 'OBSERVED') tagColor = AppColors.primary;
+  Widget _buildFinancialGridTile(_FinancialGridItem item) {
+    Color tagColor = _textMuted;
+    if (item.tag == 'CALCULATED') tagColor = _emerald;
+    if (item.tag == 'ESTIMATED') tagColor = _amberWarm;
+    if (item.tag == 'OBSERVED') tagColor = _skySapphire;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: item.highlight
+            ? _gold.withValues(alpha: 0.09)
+            : Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: item.highlight
+              ? _gold.withValues(alpha: 0.35)
+              : Colors.white.withValues(alpha: 0.08),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.label,
+                  style: const TextStyle(fontSize: 11, color: _textSilver),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              overflow: TextOverflow.ellipsis,
-            ),
+              const SizedBox(width: 4),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: tagColor.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  item.tag,
+                  style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: tagColor),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-            decoration: BoxDecoration(
-              color: tagColor.withAlpha(20),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              tag,
-              style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: tagColor),
-            ),
-          ),
-          const SizedBox(width: 8),
           Text(
-            value,
+            item.value,
             style: TextStyle(
-              fontSize: 14,
-              fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-              color: value == 'غير متاح' ? Colors.grey : null,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: item.value == 'غير متاح' ? _textMuted : Colors.white,
             ),
           ),
         ],
@@ -1008,111 +1228,142 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
     required Color iconColor,
     required List<String> items,
   }) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.grey.withAlpha(50)),
+    return Container(
+      decoration: _glassDecoration(
+        borderColor: iconColor.withValues(alpha: 0.25),
+        radius: 20,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 20, color: iconColor),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 20, color: iconColor),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  color: Colors.white,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ...items.map((item) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.only(top: 6),
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: iconColor,
-                          shape: BoxShape.circle,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ...items.map((item) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(icon, size: 15, color: iconColor.withValues(alpha: 0.85)),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        item,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          color: _textSilver,
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          item,
-                          style: const TextStyle(fontSize: 13, height: 1.4),
-                        ),
-                      ),
-                    ],
-                  ),
-                )),
-          ],
-        ),
+                    ),
+                  ],
+                ),
+              )),
+        ],
       ),
     );
   }
 
   Widget _buildActionPlanCard(List<String> actions) {
-    return Card(
-      elevation: 0,
-      color: Theme.of(context).colorScheme.surfaceContainerHighest.withAlpha(60),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.grey.withAlpha(50)),
+    return Container(
+      decoration: _glassDecoration(
+        borderColor: _gold.withValues(alpha: 0.28),
+        radius: 20,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.checklist_rounded, size: 20, color: Theme.of(context).colorScheme.primary),
-                const SizedBox(width: 8),
-                const Text(
-                  'خطة العمل المقترحة (Action Plan)',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.timeline_rounded, size: 20, color: _goldBright),
+              SizedBox(width: 8),
+              Text(
+                'خطة العمل المقترحة',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  color: Colors.white,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ...actions.asMap().entries.map((entry) {
-              final index = entry.key + 1;
-              final action = entry.value;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CircleAvatar(
-                      radius: 10,
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      child: Text(
-                        '$index',
-                        style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ...actions.asMap().entries.map((entry) {
+            final index = entry.key + 1;
+            final isLast = entry.key == actions.length - 1;
+            final action = entry.value;
+
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Column(
+                    children: [
+                      Container(
+                        width: 24,
+                        height: 24,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _gold.withValues(alpha: 0.20),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: _goldBright, width: 1.2),
+                        ),
+                        child: Text(
+                          '$index',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: _goldBright,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
+                      if (!isLast)
+                        Expanded(
+                          child: Container(
+                            width: 1.5,
+                            margin: const EdgeInsets.symmetric(vertical: 4),
+                            color: _gold.withValues(alpha: 0.30),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: isLast ? 0 : 14, top: 2),
                       child: Text(
                         action,
-                        style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w500),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          color: _textSilver,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ],
-                ),
-              );
-            }),
-          ],
-        ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
       ),
     );
   }
@@ -1131,10 +1382,11 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
         : _formatDurationMs(analysis.durationMs!);
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.grey.withAlpha(20),
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Wrap(
         spacing: 12,
@@ -1143,22 +1395,36 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
         children: [
           Text(
             'المزود: ${analysis.provider}',
-            style: const TextStyle(fontSize: 11, color: Colors.grey),
+            style: const TextStyle(fontSize: 11, color: _textMuted),
           ),
           Text(
             'النموذج: ${analysis.model}',
-            style: const TextStyle(fontSize: 11, color: Colors.grey),
+            style: const TextStyle(fontSize: 11, color: _textMuted),
           ),
           Text(
             'الوقت: $durationLabel',
-            style: const TextStyle(fontSize: 11, color: Colors.grey),
+            style: const TextStyle(fontSize: 11, color: _textMuted),
           ),
           Text(
             'الرموز: ${analysis.tokensUsed}',
-            style: const TextStyle(fontSize: 11, color: Colors.grey),
+            style: const TextStyle(fontSize: 11, color: _textMuted),
           ),
         ],
       ),
     );
   }
+}
+
+class _FinancialGridItem {
+  final String label;
+  final String value;
+  final String tag;
+  final bool highlight;
+
+  const _FinancialGridItem({
+    required this.label,
+    required this.value,
+    required this.tag,
+    this.highlight = false,
+  });
 }
