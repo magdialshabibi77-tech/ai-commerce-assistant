@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:ai_commerce_mobile/core/constants/app_colors.dart';
 import 'package:ai_commerce_mobile/core/constants/app_strings.dart';
+import 'package:ai_commerce_mobile/core/theme/luxury_design.dart';
 import 'package:ai_commerce_mobile/core/utils/currency_formatter.dart';
 import 'package:ai_commerce_mobile/core/widgets/smart_product_image.dart';
 import 'package:ai_commerce_mobile/features/products/presentation/screens/product_details_screen.dart';
@@ -51,15 +52,20 @@ class _MarketSearchScreenState extends ConsumerState<MarketSearchScreen> {
     final searchState = ref.watch(marketSearchNotifierProvider);
 
     return Scaffold(
+      backgroundColor: LuxuryDesign.bgDeep,
       appBar: AppBar(
+        backgroundColor: LuxuryDesign.bgDeep,
+        foregroundColor: Colors.white,
         title: const Text(AppStrings.marketSearch),
       ),
-      body: Column(
+      body: Container(
+        decoration: const BoxDecoration(gradient: LuxuryDesign.pageGradient),
+        child: Column(
         children: [
           // Search Input Bar + Quick Trending Chips
           Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-            color: Theme.of(context).colorScheme.surface,
+            color: LuxuryDesign.bgMid.withValues(alpha: 0.9),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -166,6 +172,7 @@ class _MarketSearchScreenState extends ConsumerState<MarketSearchScreen> {
             },
           ),
         ],
+      ),
       ),
     );
   }

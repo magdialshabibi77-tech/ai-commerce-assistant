@@ -229,7 +229,7 @@ class AIProductAnalysisApiTest extends TestCase
 
         $response->assertStatus(200);
         $this->assertEquals('INSUFFICIENT_DATA', $response->json('data.decision'));
-        $this->assertStringContainsString('Zero active marketplace offers', $response->json('data.analysis.recommendation.summary'));
+        $this->assertStringContainsString('لم يتم العثور على عروض نشطة في الأسواق', $response->json('data.analysis.recommendation.summary'));
     }
 
     public function test_case_b_purchase_price_present_but_shipping_unverified_labels_profit_estimated_with_warning(): void

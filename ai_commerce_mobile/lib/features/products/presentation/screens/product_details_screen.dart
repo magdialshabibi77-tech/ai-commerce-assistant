@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:ai_commerce_mobile/core/constants/app_colors.dart';
 import 'package:ai_commerce_mobile/core/constants/app_strings.dart';
+import 'package:ai_commerce_mobile/core/theme/luxury_design.dart';
 import 'package:ai_commerce_mobile/core/utils/currency_formatter.dart';
 import 'package:ai_commerce_mobile/core/widgets/smart_product_image.dart';
 import 'package:ai_commerce_mobile/features/ai_analysis/presentation/screens/ai_analysis_screen.dart';
@@ -21,10 +22,15 @@ class ProductDetailsScreen extends ConsumerWidget {
     final productAsync = ref.watch(productDetailsProvider(productId));
 
     return Scaffold(
+      backgroundColor: LuxuryDesign.bgDeep,
       appBar: AppBar(
+        backgroundColor: LuxuryDesign.bgDeep,
+        foregroundColor: Colors.white,
         title: const Text(AppStrings.productDetails),
       ),
-      body: productAsync.when(
+      body: Container(
+        decoration: const BoxDecoration(gradient: LuxuryDesign.pageGradient),
+        child: productAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(
           child: Padding(
@@ -49,6 +55,7 @@ class ProductDetailsScreen extends ConsumerWidget {
           ),
         ),
         data: (product) => _buildProductContent(context, product),
+      ),
       ),
     );
   }
@@ -478,10 +485,10 @@ class ProductDetailsScreen extends ConsumerWidget {
                   }
                 },
                 icon: const Icon(Icons.shopping_cart_checkout_rounded, size: 15),
-                label: const Text('شراء الآن من المتجر (Buy Now)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                label: const Text('شراء الآن من المتجر', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: LuxuryDesign.gold,
+                  foregroundColor: LuxuryDesign.bgDeep,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   elevation: 0,

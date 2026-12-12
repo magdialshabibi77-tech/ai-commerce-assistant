@@ -19,11 +19,11 @@ class AppColors {
   static const Color cardLight = Colors.white;
   static const Color borderLight = Color(0xFFE5E9F2);
 
-  // Backgrounds & Surfaces (Dark)
-  static const Color backgroundDark = Color(0xFF090D16);
-  static const Color surfaceDark = Color(0xFF111827);
-  static const Color cardDark = Color(0xFF1A2234);
-  static const Color borderDark = Color(0xFF2A344B);
+  // Backgrounds & Surfaces (Dark - Luxury Midnight & Champagne Gold)
+  static const Color backgroundDark = Color(0xFF070B14);
+  static const Color surfaceDark = Color(0xFF0D1424);
+  static const Color cardDark = Color(0xFF131C31);
+  static const Color borderDark = Color(0xFF26334D);
 
   // Text Colors
   static const Color textPrimaryLight = Color(0xFF0F172A);

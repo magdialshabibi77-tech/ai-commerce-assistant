@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/theme/luxury_design.dart';
 import '../providers/auth_notifier.dart';
 import 'register_screen.dart';
 
@@ -53,63 +54,68 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Glowing Brand Emblem
-                  Center(
-                    child: Container(
-                      width: 84,
-                      height: 84,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.heroGradientMid, AppColors.heroGradientEnd],
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
-                        ),
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.3),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
+      backgroundColor: LuxuryDesign.bgDeep,
+      body: Container(
+        decoration: const BoxDecoration(gradient: LuxuryDesign.pageGradient),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              child: Container(
+                decoration: LuxuryDesign.glassCard(
+                  borderColor: LuxuryDesign.gold.withValues(alpha: 0.30),
+                  radius: 24,
+                ),
+                padding: const EdgeInsets.all(24),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Glowing Brand Emblem
+                      Center(
+                        child: Container(
+                          width: 82,
+                          height: 82,
+                          decoration: BoxDecoration(
+                            gradient: LuxuryDesign.goldGradient,
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: [
+                              BoxShadow(
+                                color: LuxuryDesign.gold.withValues(alpha: 0.32),
+                                blurRadius: 22,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
                           ),
-                        ],
+                          child: const Icon(
+                            Icons.auto_graph_rounded,
+                            size: 42,
+                            color: LuxuryDesign.bgDeep,
+                          ),
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.auto_graph_rounded,
-                        size: 44,
-                        color: Colors.white,
+                      const SizedBox(height: 18),
+                      const Text(
+                        AppStrings.appName,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    AppStrings.appName,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    AppStrings.appTagline,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondaryLight,
-                    ),
-                  ),
-                  const SizedBox(height: 36),
+                      const SizedBox(height: 6),
+                      const Text(
+                        AppStrings.appTagline,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: LuxuryDesign.textSilver,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
 
                   if (validationErrorMessage != null) ...[
                     Container(
@@ -188,47 +194,62 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Submit button
-                  ElevatedButton(
-                    key: const Key('login_submit_button'),
-                    onPressed: isLoading ? null : _submit,
-                    child: isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                          )
-                        : const Text(AppStrings.login),
-                  ),
-                  const SizedBox(height: 10),
+                      // Submit button
+                      ElevatedButton(
+                        key: const Key('login_submit_button'),
+                        onPressed: isLoading ? null : _submit,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: LuxuryDesign.gold,
+                          foregroundColor: LuxuryDesign.bgDeep,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: LuxuryDesign.bgDeep),
+                              )
+                            : const Text(AppStrings.login, style: TextStyle(fontWeight: FontWeight.bold)),
+                      ),
+                      const SizedBox(height: 10),
 
-                  // Quick Demo Credentials Fill
-                  OutlinedButton.icon(
-                    onPressed: isLoading
-                        ? null
-                        : () {
-                            _emailController.text = 'admin@ai-commerce.local';
-                            _passwordController.text = 'password';
-                          },
-                    icon: const Icon(Icons.bolt_rounded, size: 18),
-                    label: const Text('تعبئة حساب التجربة السريع'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
+                      // Quick Demo Credentials Fill
+                      OutlinedButton.icon(
+                        onPressed: isLoading
+                            ? null
+                            : () {
+                                _emailController.text = 'admin@ai-commerce.local';
+                                _passwordController.text = 'password';
+                              },
+                        icon: const Icon(Icons.bolt_rounded, size: 18, color: LuxuryDesign.goldBright),
+                        label: const Text(
+                          'تعبئة حساب التجربة السريع',
+                          style: TextStyle(color: LuxuryDesign.goldBright),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: LuxuryDesign.gold.withValues(alpha: 0.45)),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
 
-                  // Navigate to Register
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                      );
-                    },
-                    child: const Text(AppStrings.dontHaveAccount),
+                      // Navigate to Register
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                          );
+                        },
+                        child: const Text(
+                          AppStrings.dontHaveAccount,
+                          style: TextStyle(color: LuxuryDesign.textSilver),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),

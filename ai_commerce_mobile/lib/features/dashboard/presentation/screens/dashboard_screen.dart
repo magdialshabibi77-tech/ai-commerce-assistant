@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/luxury_design.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/smart_product_image.dart';
 import '../../../auth/presentation/providers/auth_notifier.dart';
@@ -75,31 +76,35 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final productsAsync = ref.watch(productsListProvider(_searchQuery));
 
     return Scaffold(
+      backgroundColor: LuxuryDesign.bgDeep,
       appBar: AppBar(
+        backgroundColor: LuxuryDesign.bgDeep,
+        foregroundColor: Colors.white,
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(8),
+                color: LuxuryDesign.gold.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: LuxuryDesign.gold.withValues(alpha: 0.4)),
               ),
-              child: Icon(
-                Icons.auto_awesome,
-                color: Theme.of(context).colorScheme.primary,
-                size: 20,
+              child: const Icon(
+                Icons.auto_awesome_outlined,
+                color: LuxuryDesign.goldBright,
+                size: 18,
               ),
             ),
             const SizedBox(width: 10),
             const Text(
               AppStrings.dashboard,
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
             ),
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.manage_search_rounded),
+            icon: const Icon(Icons.manage_search_rounded, color: LuxuryDesign.textSilver),
             tooltip: AppStrings.marketResearch,
             onPressed: () {
               Navigator.of(context).push(
@@ -108,22 +113,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.logout_rounded),
+            icon: const Icon(Icons.logout_rounded, color: LuxuryDesign.textSilver),
             tooltip: AppStrings.logout,
             onPressed: _confirmLogout,
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: LuxuryDesign.gold,
+        foregroundColor: LuxuryDesign.bgDeep,
         onPressed: () {
           Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const MarketSearchScreen()),
           );
         },
-        icon: const Icon(Icons.travel_explore),
-        label: const Text('بحث السوق (eBay)'),
+        icon: const Icon(Icons.travel_explore_rounded),
+        label: const Text('بحث الأسواق', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
-      body: Directionality(
+      body: Container(
+        decoration: const BoxDecoration(gradient: LuxuryDesign.pageGradient),
+        child: Directionality(
         textDirection: TextDirection.rtl,
         child: RefreshIndicator(
           onRefresh: () async {
@@ -253,6 +262,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -380,7 +390,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Widget _buildMarketQuickSearchCard() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       onTap: () {
         Navigator.of(context).push(
@@ -390,50 +399,36 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.cardDark : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.22),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+        decoration: LuxuryDesign.glassCard(
+          borderColor: LuxuryDesign.gold.withValues(alpha: 0.30),
+          radius: 18,
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.primary.withValues(alpha: 0.16),
-                    AppColors.accent.withValues(alpha: 0.16),
-                  ],
-                ),
+                color: LuxuryDesign.gold.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: LuxuryDesign.gold.withValues(alpha: 0.35)),
               ),
-              child: const Icon(Icons.travel_explore_rounded, color: AppColors.primary),
+              child: const Icon(Icons.travel_explore_rounded, color: LuxuryDesign.goldBright),
             ),
             const SizedBox(width: 14),
-            Expanded(
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'بحث الأسواق الحية (نون، جرير، أمازون، eBay)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   Text(
                     'استكشف الأسعار الحقيقية وقارن عروض المتاجر لحظياً',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      color: LuxuryDesign.textSilver,
                     ),
                   ),
                 ],
@@ -442,10 +437,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: LuxuryDesign.gold.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.primary),
+              child: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: LuxuryDesign.goldBright),
             ),
           ],
         ),
@@ -523,40 +518,36 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     required IconData icon,
     required Color color,
   }) {
-    return Card(
-      elevation: 0,
-      color: color.withAlpha(15),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: color.withAlpha(50)),
+    return Container(
+      decoration: LuxuryDesign.glassCard(
+        borderColor: color.withValues(alpha: 0.32),
+        radius: 16,
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(height: 6),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: color,
             ),
-            const SizedBox(height: 2),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 10,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 10,
+              color: LuxuryDesign.textSilver,
+              fontWeight: FontWeight.w500,
             ),
-          ],
-        ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

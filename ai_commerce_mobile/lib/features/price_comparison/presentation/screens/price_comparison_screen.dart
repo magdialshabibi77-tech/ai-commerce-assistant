@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:ai_commerce_mobile/core/constants/app_colors.dart';
 import 'package:ai_commerce_mobile/core/constants/app_strings.dart';
+import 'package:ai_commerce_mobile/core/theme/luxury_design.dart';
 import 'package:ai_commerce_mobile/core/utils/currency_formatter.dart';
 import 'package:ai_commerce_mobile/core/widgets/smart_product_image.dart';
 import 'package:ai_commerce_mobile/features/price_comparison/data/models/price_comparison_model.dart';
@@ -18,11 +19,16 @@ class PriceComparisonScreen extends ConsumerWidget {
     final comparisonAsync = ref.watch(priceComparisonProvider(productId));
 
     return Scaffold(
+      backgroundColor: LuxuryDesign.bgDeep,
       appBar: AppBar(
+        backgroundColor: LuxuryDesign.bgDeep,
+        foregroundColor: Colors.white,
         title: const Text(AppStrings.priceComparison),
         centerTitle: true,
       ),
-      body: Directionality(
+      body: Container(
+        decoration: const BoxDecoration(gradient: LuxuryDesign.pageGradient),
+        child: Directionality(
         textDirection: TextDirection.rtl,
         child: comparisonAsync.when(
           loading: () => const Center(
@@ -63,6 +69,7 @@ class PriceComparisonScreen extends ConsumerWidget {
           ),
           data: (comparison) => _buildComparisonContent(context, comparison),
         ),
+      ),
       ),
     );
   }
@@ -607,7 +614,7 @@ class PriceComparisonScreen extends ConsumerWidget {
                   }
                 },
                 icon: const Icon(Icons.shopping_cart_checkout_rounded, size: 16),
-                label: const Text('شراء الآن من المتجر (Buy Now)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                label: const Text('شراء الآن من المتجر', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: storeColors,
                   foregroundColor: Colors.white,

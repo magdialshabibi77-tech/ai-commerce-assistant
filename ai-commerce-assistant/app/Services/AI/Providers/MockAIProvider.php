@@ -122,33 +122,39 @@ class MockAIProvider implements AIProviderInterface
         $riskScore = (float) ($heuristics['risk_score']['value'] ?? 40.0);
         $competitionLevel = (string) ($heuristics['competition_level']['value'] ?? 'MEDIUM');
 
+        $competitionAr = match (strtoupper($competitionLevel)) {
+            'HIGH' => 'مرتفعة',
+            'LOW' => 'منخفضة',
+            default => 'متوسطة',
+        };
+
         // Contradiction simulation for test purposes
         if ($this->simulatedContradiction) {
             $decision = 'BUY';
             $confidence = 0.95;
-            $summary = 'Contradictory buy recommendation on unprofitable unit.';
+            $summary = 'توصية شراء متناقضة لمنتج غير مربح.';
         } elseif ($offersCount === 0 || $purchasePrice <= 0.0 || $sellingPrice <= 0.0) {
             $decision = 'INSUFFICIENT_DATA';
             $confidence = 0.35;
             $summary = $offersCount === 0
-                ? "Zero active marketplace offers found for [{$productName}]. Commercial feasibility cannot be validated."
-                : "Critical financial parameters (purchase or selling price) are unverified for [{$productName}]. Profitability cannot be substantiated.";
+                ? "لم يتم العثور على عروض نشطة في الأسواق للمنتج [{$productName}]، مما يتعذر معه التحقق من الجدوى التجارية."
+                : "بيانات التسعير الأساسية (سعر الشراء أو البيع) غير مؤكدة للمنتج [{$productName}]؛ يتعذر إثبات الربحية حالياً.";
         } elseif (! $isProfitable || (float) $profit <= 0.0) {
             $decision = 'AVOID';
             $confidence = 0.88;
-            $summary = "Negative or zero net margin ({$margin}) renders [{$productName}] commercially unviable under current cost parameters.";
+            $summary = "هامش الربح الصافي السلبي أو الصفري ({$margin}) يجعل المنتج [{$productName}] غير مجدٍ تجارياً بالتكاليف الحالية.";
         } elseif ($riskScore >= 60.0) {
             $decision = 'WATCH';
             $confidence = 0.70;
-            $summary = "High composite risk ({$riskScore}/100) prevents immediate BUY recommendation despite favorable gross margin.";
+            $summary = "ارتفاع مؤشر المخاطر المركب ({$riskScore}/100) يمنع التوصية بالشراء الفوري رغم هامش الربح الظاهري.";
         } elseif ($opportunityScore >= 75.0 && $riskScore <= 35.0) {
             $decision = 'BUY';
             $confidence = $isShippingVerified ? 0.85 : 0.75;
-            $summary = "Solid margin profile ({$margin}) and favorable opportunity score ({$opportunityScore}) support testing commercial viability.";
+            $summary = "هامش ربح قوي ({$margin}) ومؤشر فرصة استثمارية مرتفع ({$opportunityScore}) يدعمان جدوى الشراء والتجربة التجارية.";
         } else {
             $decision = 'WATCH';
             $confidence = $isShippingVerified ? 0.72 : 0.70;
-            $summary = "Moderate commercial prospects for [{$productName}]. Margin is acceptable ({$margin}) but competition is {$competitionLevel}.";
+            $summary = "آفاق تجارية متوسطة للمنتج [{$productName}]؛ الهامش مقبول ({$margin}) لكن حدة المنافسة {$competitionAr}.";
         }
 
         $opportunityLevel = $opportunityScore >= 70 ? 'HIGH' : ($opportunityScore >= 45 ? 'MEDIUM' : 'LOW');
@@ -156,25 +162,25 @@ class MockAIProvider implements AIProviderInterface
 
         $reasons = [
             $hasPricingData
-                ? "Deterministic financial analysis calculates net profit of \${$profit} ({$margin} margin)."
-                : 'Critical pricing data (purchase or selling price) is unavailable; deterministic profit and margin cannot be calculated.',
-            "Market research tracks {$offersCount} active listing(s) in category [{$category}].",
-            "Competition density is evaluated at level [{$competitionLevel}].",
+                ? "التحليل المالي الحتمي يحسب صافي ربح متوقع قدره \${$profit} (بهامش ربح {$margin})."
+                : 'بيانات التسعير الحرجة (سعر الشراء أو البيع) غير متوفرة؛ يتعذر حساب صافي الربح والهامش بدقة.',
+            "أبحاث السوق تتابع {$offersCount} عرضاً نشطاً ضمن تصنيف [{$category}].",
+            "تم تقييم كثافة المنافسة في السوق عند مستوى [{$competitionAr}].",
         ];
 
         $warnings = [];
         if ($offersCount < 2) {
-            $warnings[] = 'Sparse marketplace distribution: limited multi-market price arbitrage data.';
+            $warnings[] = 'توزيع العروض في الأسواق محدود؛ تتوفر بيانات مقارنة أسعار قليلة بين المتاجر.';
         }
         if (empty($context['financial_analysis']['shipping_cost']['value']) || (float) $context['financial_analysis']['shipping_cost']['value'] <= 0) {
-            $warnings[] = 'Shipping costs are estimated at baseline; verify carrier rates before committing.';
+            $warnings[] = 'تكاليف الشحن مقدّرة مبدئياً؛ يُنصح بالتحقق من تسعيرة شركة الشحن الفعلية قبل الالتزام بالطلب.';
         }
-        $warnings[] = 'Sales volume and units sold are observed as DATA_UNAVAILABLE; demand elasticity must be tested incrementally.';
+        $warnings[] = 'بيانات حجم المبيعات والوحدات المباعة غير متوفرة حالياً؛ يُفضّل اختبار مرونة الطلب بشكل تدريجي.';
 
         $actionPlan = [
-            'Request verified sample or shipping quote from verified supplier.',
-            'Audit seller credentials and return policy prior to volume acquisition.',
-            'Monitor price fluctuations on external marketplaces for 7 business days.',
+            'طلب عينة معتمدة أو عرض سعر شحن رسمي من المورد الموثوق.',
+            'تدقيق بيانات البائع وتقييماته وسياسة الاسترجاع قبل الشراء بكميات تجارية.',
+            'مراقبة تقلبات الأسعار في المتاجر الخارجية لمدة 7 أيام عمل قبل اتخاذ القرار النهائي.',
         ];
 
         return [
@@ -186,26 +192,26 @@ class MockAIProvider implements AIProviderInterface
             'opportunity' => [
                 'score' => round($opportunityScore, 2),
                 'level' => $opportunityLevel,
-                'justification' => "Calculated from profit margin of {$margin} combined with category stability.",
+                'justification' => "محسوب بناءً على هامش ربح {$margin} مقترناً باستقرار التصنيف.",
             ],
             'profitability' => [
                 'profit' => $profit,
                 'margin' => $marginNumeric,
                 'assessment' => $hasPricingData
-                    ? ($isProfitable ? 'Healthy estimated spread above total landed cost.' : 'Unprofitable after accounting for baseline overheads.')
-                    : 'Insufficient pricing data: selling price is unavailable.',
+                    ? ($isProfitable ? 'فارق سعري صحي ومربح فوق إجمالي التكلفة الواصلة.' : 'غير مربح بعد احتساب التكاليف التشغيلية الأساسية.')
+                    : 'بيانات التسعير غير كافية: سعر البيع غير متوفر.',
             ],
             'competition' => [
                 'level' => $competitionLevel,
                 'score' => round(100 - $opportunityScore, 2),
-                'summary' => "Observed {$offersCount} listing(s) reflecting {$competitionLevel} competitive intensity.",
+                'summary' => "تم رصد {$offersCount} عرضاً يعكس منافسة {$competitionAr}.",
             ],
             'risk' => [
                 'level' => $riskLevel,
                 'score' => round($riskScore, 2),
                 'factors' => [
-                    'Price volatility across third-party marketplaces.',
-                    'Overhead fee variance depending on final platform category fees.',
+                    'تذبذب الأسعار عبر متاجر الطرف الثالث.',
+                    'احتمال تغير رسوم المنصات حسب فئة المنتج النهائية.',
                 ],
             ],
             'reasons' => $reasons,

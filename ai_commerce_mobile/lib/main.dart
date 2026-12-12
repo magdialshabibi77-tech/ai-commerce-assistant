@@ -26,7 +26,7 @@ class AiCommerceApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.dark,
       locale: const Locale('ar'),
       supportedLocales: const [
         Locale('ar'),

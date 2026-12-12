@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/env_config.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/luxury_design.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/decision_ui_helper.dart';
 import '../../data/models/ai_analysis_model.dart';
@@ -824,7 +825,7 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        level,
+                        LuxuryDesign.localizeLevel(level),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
