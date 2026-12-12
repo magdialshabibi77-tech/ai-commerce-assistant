@@ -63,12 +63,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(
-                    Icons.auto_graph_rounded,
-                    size: 64,
-                    color: AppColors.primary,
+                  // Glowing Brand Emblem
+                  Center(
+                    child: Container(
+                      width: 84,
+                      height: 84,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppColors.heroGradientMid, AppColors.heroGradientEnd],
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                        ),
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.3),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.auto_graph_rounded,
+                        size: 44,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 18),
                   const Text(
                     AppStrings.appName,
                     textAlign: TextAlign.center,
@@ -178,7 +200,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           )
                         : const Text(AppStrings.login),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
+
+                  // Quick Demo Credentials Fill
+                  OutlinedButton.icon(
+                    onPressed: isLoading
+                        ? null
+                        : () {
+                            _emailController.text = 'admin@ai-commerce.local';
+                            _passwordController.text = 'password';
+                          },
+                    icon: const Icon(Icons.bolt_rounded, size: 18),
+                    label: const Text('تعبئة حساب التجربة السريع'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
 
                   // Navigate to Register
                   TextButton(

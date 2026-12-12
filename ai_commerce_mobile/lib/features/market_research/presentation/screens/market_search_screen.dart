@@ -56,41 +56,67 @@ class _MarketSearchScreenState extends ConsumerState<MarketSearchScreen> {
       ),
       body: Column(
         children: [
-          // Search Input Bar
+          // Search Input Bar + Quick Trending Chips
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            color: Colors.white,
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+            color: Theme.of(context).colorScheme.surface,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => _onSearch(),
-                    decoration: InputDecoration(
-                      hintText: AppStrings.searchHint,
-                      hintStyle: const TextStyle(fontSize: 13, color: AppColors.textSecondaryLight),
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      suffixIcon: _controller.text.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear_rounded),
-                              onPressed: () {
-                                _controller.clear();
-                                setState(() {});
-                              },
-                            )
-                          : null,
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _controller,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => _onSearch(),
+                        decoration: InputDecoration(
+                          hintText: AppStrings.searchHint,
+                          hintStyle: const TextStyle(fontSize: 13, color: AppColors.textSecondaryLight),
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: _controller.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear_rounded),
+                                  onPressed: () {
+                                    _controller.clear();
+                                    setState(() {});
+                                  },
+                                )
+                              : null,
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
                     ),
-                    onChanged: (_) => setState(() {}),
-                  ),
+                    const SizedBox(width: 10),
+                    ElevatedButton(
+                      onPressed: _onSearch,
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                      ),
+                      child: const Text('بحث'),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                ElevatedButton(
-                  onPressed: _onSearch,
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: ['iPhone 15', 'ساعة Rolex', 'لابتوب', 'سماعة ابل', 'شاشة']
+                        .map(
+                          (chip) => Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: ActionChip(
+                              label: Text(chip, style: const TextStyle(fontSize: 12)),
+                              avatar: const Icon(Icons.trending_up_rounded, size: 15, color: AppColors.primary),
+                              onPressed: () {
+                                _controller.text = chip;
+                                _onSearch();
+                              },
+                            ),
+                          ),
+                        )
+                        .toList(),
                   ),
-                  child: const Text('بحث'),
                 ),
               ],
             ),
